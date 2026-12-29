@@ -1,0 +1,13 @@
+{
+  "name": "chat-salidas-doctorado",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.36.0" },
+  "cloudflare": {
+    "bindings": {
+      "NODECLUB_KEY": { "description": "Tu clave de API de NodeClub. Se guarda cifrada y no aparece en la web." },
+      "NODECLUB_URL": { "description": "La dirección base de la API que muestra tu panel de NodeClub, normalmente terminada en /v1." }
+    }
+  }
+}
