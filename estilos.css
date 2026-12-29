@@ -25,7 +25,7 @@ label{display:block;font-weight:600}
 .barra{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:10px max(18px,4vw)}
 .logo{flex:none}.logo img{display:block;width:auto;height:44px}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;color:var(--tinta);text-decoration:none;font-weight:600;font-size:15px;padding:11px 10px}
+nav a{flex:none;color:var(--tinta);text-decoration:none;font-weight:600;font-size:15px;padding:11px 8px}
 nav a:hover{color:var(--rojo);text-decoration:underline}
 
 /* portada */
@@ -34,6 +34,8 @@ nav a:hover{color:var(--rojo);text-decoration:underline}
 .portada .ancho{position:relative}
 .cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 56px;align-items:end;margin-bottom:34px}
 .entrada{font-size:clamp(18px,1.6vw,22px);line-height:1.4;max-width:44ch;margin:0 0 .3em}
+.primera{display:inline-block;margin-top:16px;background:#fff;color:var(--hondo);font-weight:800;padding:12px 18px;text-decoration:none;font-size:18px;grid-column:2;justify-self:start}
+.primera:hover{background:var(--tinta);color:#fff}
 .lineas{display:none}
 .plano{position:relative;display:grid;gap:4px}
 .plano svg{position:absolute;left:0;top:0;width:150px;height:100%;overflow:visible}
@@ -53,6 +55,55 @@ nav a:hover{color:var(--rojo);text-decoration:underline}
  .plano svg path{stroke-dasharray:1;animation:traza .8s ease-out both}
  @keyframes traza{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
+
+/* empieza aquí */
+.ideas{margin:0;border-top:3px solid var(--tinta)}
+.ideas div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 48px;padding:20px 0;border-bottom:1px solid var(--linea);align-items:baseline}
+.ideas dt{font-stretch:80%;font-weight:800;font-size:clamp(23px,2.3vw,31px);line-height:1.08;text-wrap:balance}
+.ideas dd{margin:0;max-width:62ch;font-size:18px}
+.sep{margin:2.2em 0 .2em;font-size:clamp(28px,3.4vw,44px)}
+.glo{color:inherit;text-decoration:underline dotted var(--rojo) 2px;text-underline-offset:4px}
+.glo:hover{color:var(--rojo)}
+#glosa{border:0;border-top:10px solid var(--rojo);padding:24px 26px 26px;width:min(480px,calc(100vw - 32px));color:var(--tinta);background:#fff;margin:auto}
+#glosa::backdrop{background:rgb(29 16 19/.55)}
+#glosa button,.boton{display:inline-block;border:0;background:var(--rojo);color:#fff;font-weight:750;padding:11px 20px;min-height:46px;cursor:pointer;text-decoration:none}
+#glosa button:hover,.boton:hover{background:var(--tinta)}
+.caso{background:var(--rosa);padding:clamp(20px,3vw,36px);margin-top:14px}
+.tres,.pedir{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;counter-reset:n}
+.tres b,.pedir b{font-stretch:82%;font-weight:800;font-size:22px;line-height:1.15;display:block}
+.tres li{border-top:6px solid var(--rojo);padding-top:14px}
+.pedir li{counter-increment:n;border-top:3px solid var(--tinta);padding-top:14px}
+.pedir li::before{content:counter(n);display:block;font-stretch:72%;font-weight:850;font-size:56px;line-height:1;color:var(--rojo);margin-bottom:8px}
+#agenda,#pedir{padding-bottom:0}
+
+/* camino a la plaza fija */
+.estab{background:var(--rosa)}
+.vias{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:14px 0}
+.via{grid-column:1;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 24px;align-items:center;background:#fff;padding:18px 0 18px 22px;position:relative}
+.vt p{margin:.35em 0 0;font-size:15px;line-height:1.35}
+.vp{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-self:stretch}
+.vp::before{content:"";position:absolute;left:0;right:0;top:20px;border-top:12px solid var(--rojo)}
+.v2 .vp::before{top:23px;border-top:6px dashed var(--rojo)}
+.v3 .vp::before{top:24px;right:12%;border-top:4px dotted #8d6a70}
+.vp button{position:relative;background:none;border:0;text-align:left;padding:48px 10px 4px 0;cursor:pointer;line-height:1.2;align-self:start}
+.vp button::before{content:"";position:absolute;left:0;top:11px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#fff;border:6px solid var(--rojo)}
+.v3 .vp button::before{border-color:#8d6a70}
+.vp button[aria-pressed=true]::before{background:var(--tinta);border-color:var(--tinta)}
+.vp button:hover b{text-decoration:underline}
+.vp b{display:block;font-weight:750;font-size:16px}.vp span{font-size:14px;color:#5c474b}
+.meta{grid-column:2;grid-row:1/span 3;background:var(--rojo);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:18px}
+.meta b{font-size:20px;font-stretch:84%;line-height:1.1}
+.meta span{background:#fff;color:var(--hondo);font-weight:850;font-stretch:74%;font-size:34px;line-height:.95;padding:14px 12px;width:100%}
+.estab .parada{margin-top:14px}
+.enlaces a{margin-right:20px}
+.puerta{margin-top:48px}
+.puerta ol{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}
+.puerta li{border-top:6px solid var(--tinta);padding-top:12px}.puerta li>b{display:block;font-size:19px;font-weight:800;line-height:1.2;margin-bottom:.4em}
+.puntos{margin:.6em 0;padding-left:20px}.puntos li{margin-bottom:.4em}
+.cp{font-weight:700;margin-top:6px}.cp1{color:var(--verde)!important}.cp2{color:var(--hondo)!important}
+.glosario{margin:0;border-top:3px solid var(--tinta);columns:2;column-gap:56px}
+.glosario div{break-inside:avoid;padding:16px 0;border-bottom:1px solid var(--linea)}
+.glosario dt{font-weight:800;font-size:19px}.glosario dd{margin:.2em 0 0}
 
 /* agenda */
 .proximos{display:grid;border-top:3px solid var(--tinta)}
@@ -78,7 +129,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 .gordo{font-stretch:72%;font-weight:850;font-size:clamp(64px,8vw,112px);line-height:.85;color:var(--rojo);display:block}
 
 /* catálogo */
-.filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}
+.filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
 .chips button,.lineas button{border:2px solid var(--tinta);background:#fff;min-height:44px;padding:6px 16px;font-weight:650;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo);color:#fff}
@@ -159,6 +210,16 @@ footer{background:var(--tinta);color:#fff;padding-block:48px}footer a{color:#fff
  .parada,.dos,.det,.reloj,.pie,.columnas,.tareas,.calculos{grid-template-columns:minmax(0,1fr)}
  .calculos form+form{border-left:0;border-top:3px solid var(--tinta)}
  .filtros{grid-template-columns:1fr 1fr}.filtros label:first-child{grid-column:1/-1}
+ .ideas div,.via,.vias,.tres,.pedir,.puerta ol{grid-template-columns:minmax(0,1fr)}
+ .primera{grid-column:1}
+ .via{padding:20px 18px;gap:14px}
+ .vp{grid-template-columns:minmax(0,1fr)}
+ .vp::before,.v2 .vp::before,.v3 .vp::before{left:9px;right:auto;top:24px;bottom:24px;border-top:0;border-left:12px solid var(--rojo)}
+ .v2 .vp::before{left:12px;border-left:6px dashed var(--rojo)}.v3 .vp::before{left:13px;border-left:4px dotted #8d6a70}
+ .vp button{padding:8px 0 8px 46px;min-height:52px}
+ .vp button::before{top:12px}
+ .meta{grid-column:1;grid-row:auto}
+ .glosario{columns:1}
  .prox{grid-template-columns:minmax(0,1fr);gap:4px}
  summary{grid-template-columns:minmax(0,1fr) 28px}summary::after{grid-column:2}.pl{grid-column:1}
  .sb{grid-template-columns:minmax(0,1fr);gap:2px}
