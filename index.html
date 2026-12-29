@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Y después de la tesis?</title>
+<meta name="claude:search" content="Guía interactiva de UGT para doctores recientes en España, con atención a la Universidad de Málaga y Andalucía. Reúne becas, contratos posdoctorales, acreditaciones, carrera académica, sueldos y derechos, con buscador por fecha de tesis, plano de rutas, calculadoras y un juego de verdadero o falso.">
+<meta name="description" content="Becas, contratos, acreditaciones, sueldos y derechos para quien acaba de leer la tesis. Guía de UGT con fuentes oficiales.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E51A30">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23E51A30' d='M0 0h32v32H0z'/%3E%3Cpath d='M5 8h7c8 0 7 16 15 16' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="salto" href="#contenido">Ir al contenido</a>
+<header class="barra">
+  <a href="#inicio" class="logo"><img src="img/logo.png" width="1519" height="270" alt="UGT Servicios Públicos, Andalucía, Málaga"></a>
+  <nav aria-label="Secciones">
+    <a href="#buscador">Qué puedo pedir</a><a href="#convocatorias">Convocatorias</a><a href="#carrera">Contratos y sueldos</a><a href="#acreditacion">Acreditación</a><a href="#derechos">Derechos</a><a href="#juego">Juego</a>
+  </nav>
+</header>
+
+<main id="contenido">
+<section class="portada" id="inicio">
+  <svg class="pliegues" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M58 0 100 0 100 38z" fill="#c9142a"/><path d="M100 38 72 100 100 100z" fill="#b30f24"/><path d="M58 0 100 38 72 100 40 100z" fill="#d8172d"/></svg>
+  <div class="ancho">
+    <div class="cab"><h1>¿Y después<br>de la tesis?</h1>
+    <p class="entrada">Ya tienes el doctorado. Aquí está el plano con todas las salidas: contratos, becas, acreditaciones, plazas y lo que hay más allá de la universidad. Elige una parada.</p></div>
+    <div class="lineas" id="lineas" role="group" aria-label="Rutas"></div>
+    <div class="plano" id="plano"></div>
+    <div class="parada" id="parada" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="ancho agenda" id="agenda">
+  <h2>Lo próximo en el calendario</h2>
+  <p class="intro">Plazos abiertos y los que se abren pronto. Se recalcula cada día.</p>
+  <div id="proximos" class="proximos"></div>
+</section>
+
+<section class="buscador" id="buscador">
+  <div class="ancho">
+    <h2>¿Qué puedo pedir yo?</h2>
+    <p class="intro">Rellena tus datos y cruzamos tu fecha de tesis con los requisitos de cada convocatoria. No se envía nada: todo se calcula en tu navegador.</p>
+    <div class="dos">
+      <form id="form">
+        <label for="f-fecha">Fecha de lectura de la tesis <input type="date" id="f-fecha" min="1990-01-01" max="2030-12-31"></label>
+        <label for="f-area">Área
+          <select id="f-area"><option value="otra">Sociales, jurídicas, artes o humanidades</option><option value="stem">Ciencias, ingeniería o tecnología</option><option value="salud">Salud o biomedicina</option></select></label>
+        <label for="f-post">Meses en otro país después de la tesis <input type="number" id="f-post" min="0" max="240" inputmode="numeric" value="0"></label>
+        <label for="f-pre">Meses en otro país antes de la tesis <input type="number" id="f-pre" min="0" max="120" inputmode="numeric" value="0"></label>
+        <fieldset><legend>Marca lo que se cumpla</legend>
+          <label class="ck" for="f-uma"><input type="checkbox" id="f-uma"> Soy doctor o doctora por la UMA</label>
+          <label class="ck" for="f-fuera"><input type="checkbox" id="f-fuera"> Ahora trabajo fuera de España</label>
+          <label class="ck" for="f-cont"><input type="checkbox" id="f-cont"> Tengo contrato docente o investigador a tiempo completo</label>
+          <label class="ck" for="f-disc"><input type="checkbox" id="f-disc"> Tengo una discapacidad reconocida del 33 % o más</label>
+          <label class="ck" for="f-cuid"><input type="checkbox" id="f-cuid"> He tenido hijos, cuidados o una baja larga desde la tesis</label>
+        </fieldset>
+      </form>
+      <div id="resultado" class="resultado" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ancho" id="convocatorias">
+  <h2>Todas las convocatorias</h2>
+  <p class="intro">Cada ficha enlaza con su fuente. Si no hemos podido contrastar un dato, lo decimos.</p>
+  <div class="filtros">
+    <label for="c-texto">Buscar <input type="search" id="c-texto" placeholder="Beatriz Galindo, Málaga, cáncer"></label>
+    <label for="c-etapa">Momento <select id="c-etapa"><option value="">Todos</option><option value="r">Tesis reciente</option><option value="m">Unos años después</option><option value="s">Trayectoria larga</option></select></label>
+    <label for="c-estado">Plazo <select id="c-estado"><option value="">Todos</option><option value="ab">Abierto</option><option value="pr">Se abre pronto</option><option value="ce">Cerrado</option><option value="co">Por consultar</option></select></label>
+  </div>
+  <div class="chips" id="c-amb" role="group" aria-label="Ámbito"></div>
+  <p id="c-n" class="cuenta" aria-live="polite"></p>
+  <div id="lista" class="lista"></div>
+</section>
+
+<section class="carrera" id="carrera">
+  <div class="ancho">
+    <h2>Contratos y sueldos</h2>
+    <p class="intro">Qué firma cada figura, cuánto dura y cuánta clase te pueden pedir al año.</p>
+    <table class="stack" id="figuras"><thead><tr><th>Figura</th><th>Duración</th><th>Acreditación</th><th>Clase al año</th><th>Sueldo bruto anual</th></tr></thead><tbody></tbody></table>
+    <p class="nota">Sueldos de ayudante doctor, permanente laboral, sustituto y asociado: <a href="https://personal.uca.es/wp-content/uploads/2026/01/Retribuciones-PDI-Laboral-2026.pdf">tabla 2026 del convenio andaluz publicada por la UCA</a>, redondeados y sin trienios, quinquenios ni complementos autonómicos. Permanente laboral: tabla de contratado doctor. Duración y horas: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2023-7500">LOSU</a> y <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-9617">Ley de la Ciencia</a>.</p>
+    <h3>De 26.400 a 47.500 €: lo que paga cada contrato</h3>
+    <div id="sueldos" class="sueldos"></div>
+    <p class="nota">Sueldo bruto anual mínimo o inicial de la última edición. En Sara Borrell sube a 35.000 € el tercer año. Son cifras de contrato, no la ayuda que recibe el centro.</p>
+    <div class="reloj">
+      <div><h3>El reloj del ayudante doctor</h3>
+      <p>Pon la fecha de inicio del contrato y verás tus hitos. Las bajas por enfermedad, el nacimiento y los cuidados paran el cómputo.</p>
+      <label for="r-ini">Inicio del contrato <input type="date" id="r-ini"></label>
+      <label class="ck" for="r-disc"><input type="checkbox" id="r-disc"> Discapacidad reconocida (ocho años)</label></div>
+      <ol id="hitos"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="ancho" id="acreditacion">
+  <h2>La acreditación, sin misterio</h2>
+  <p class="intro">Para ayudante doctor no hace falta. Para una plaza fija, sí. Desde diciembre de 2026 ANECA evalúa titular y permanente laboral con los mismos requisitos y criterios.</p>
+  <div class="dos">
+    <form id="test">
+      <h3>Comprueba si te falta algo gordo</h3>
+      <label class="ck" for="t-nueve"><input type="checkbox" id="t-nueve"> Sumo nueve meses de investigación o docencia fuera de la institución de mi tesis</label>
+      <label class="ck" for="t-disp"><input type="checkbox" id="t-disp"> Puedo pedir la dispensa por discapacidad, enfermedad, cuidados o violencia de género</label>
+      <label for="t-ap">Aportaciones de investigación que defenderías <input type="number" id="t-ap" min="0" max="50" inputmode="numeric" value="0"></label>
+      <label class="ck" for="t-sex"><input type="checkbox" id="t-sex"> Tengo un sexenio de investigación</label>
+      <label class="ck" for="t-r3"><input type="checkbox" id="t-r3"> Tengo el certificado R3 o I3</label>
+      <label for="t-h">Horas de clase impartidas <input type="number" id="t-h" min="0" max="9000" inputmode="numeric" value="0"></label>
+    </form>
+    <div id="t-res" class="resultado claro" aria-live="polite"></div>
+  </div>
+  <div class="columnas">
+    <div><h3>Cómo se puntúa titular y permanente laboral</h3>
+      <p>Hay dos bloques, investigación y docencia. Necesitas 50 puntos en cada uno, con mínimos de 30 en contribuciones de investigación, 25 en experiencia docente y 5 en calidad docente. El currículum es narrativo: cuentan la calidad y el impacto de lo que eliges, no el peso del montón.</p></div>
+    <div><h3>Plazos y reclamaciones</h3>
+      <p>ANECA tiene seis meses y el silencio es negativo. Si el informe es desfavorable, dispones de diez días para alegar y de un mes para reclamar ante el Consejo de Universidades. Tras una negativa hay que esperar doce meses desde la solicitud.</p></div>
+    <div><h3>La vía andaluza</h3>
+      <p>La Ley Universitaria para Andalucía admite para permanente laboral la acreditación de ACCUA. Su procedimiento de contratado doctor sigue en marcha hasta que se adapte a la LOSU. Desde el 1 de octubre de 2029 pedirá además un idioma, con nivel B2 como mínimo, para ayudante doctor.</p></div>
+    <div><h3>El certificado R3</h3>
+      <p>Se pide en una convocatoria anual; en 2026 fue del 19 de mayo al 9 de junio. Exigió 80 puntos sobre 100, dos años de estancias fuera del centro predoctoral y una de estas vías: contrato de acceso, programa posdoctoral público o cinco años de contratos.</p></div>
+  </div>
+  <p class="nota">Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2023-19027">Real Decreto 678/2023</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-24315">Real Decreto 1024/2026</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-6643">Ley 1/2026 de Andalucía</a>, <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9869">certificado R3 2026</a>, <a href="https://www.juntadeandalucia.es/organismos/accua/areas/profesorado/acreditacion-profesorado.html">ACCUA</a> y criterios de ANECA para 2026.</p>
+</section>
+
+<section class="derechos" id="derechos">
+  <div class="ancho">
+    <h2>Lo que te corresponde</h2>
+    <p class="intro">Investigar es trabajar. Haz tus cuentas antes de firmar el finiquito.</p>
+    <div class="calculos">
+      <form id="indem"><h3>Indemnización por fin de contrato</h3>
+        <label for="i-sal">Sueldo bruto anual (€) <input type="number" id="i-sal" min="0" max="200000" value="24000" inputmode="numeric"></label>
+        <label for="i-an">Años trabajados <input type="number" id="i-an" min="0" max="10" step="0.5" value="4" inputmode="decimal"></label>
+        <output id="i-res" for="i-sal i-an"></output>
+        <p>12 días por año trabajado. Vale para el contrato predoctoral y el de acceso.</p></form>
+      <form id="paro"><h3>Duración del paro</h3>
+        <label for="p-an">Años cotizados sin gastar <input type="number" id="p-an" min="0" max="10" step="0.5" value="4" inputmode="decimal"></label>
+        <output id="p-res" for="p-an"></output>
+        <p>Cobras el 70 % de la base los primeros 180 días y el 60 % después, con topes. Cuentan los últimos seis años.</p></form>
+      <form id="sietep"><h3>Trabajo en el extranjero</h3>
+        <output>60.100 €</output>
+        <p>Es el máximo anual exento de IRPF por trabajo hecho fuera de España para una entidad no residente. Tiene condiciones: pregunta antes de declarar.</p></form>
+    </div>
+    <div class="columnas">
+      <div><h3>Que las bajas no te cuesten la carrera</h3><p>En ayudante doctor y en el contrato de acceso, la baja, el nacimiento y los cuidados interrumpen el cómputo. Muchas convocatorias amplían también la ventana desde la tesis.</p></div>
+      <div><h3>Lo que UGT reclama</h3><p>Sexenios para todo el personal docente e investigador, también el laboral, y que se desbloquee el de transferencia. La convocatoria de 2026, del 8 al 29 de enero de 2027, sigue siendo solo para funcionarios.</p></div>
+    </div>
+    <p class="nota">Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-9617">Ley 14/2011</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724">Ley General de la Seguridad Social</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764">Ley del IRPF, artículo 7.p</a>, <a href="https://www.aneca.es/sexenios-de-investigacion-2026">sexenios 2026</a> y <a href="https://ugtserveispublicspv.org/publicada-la-convocatoria-de-sexenios-de-investigacion-2026-ugt-exige-evaluacion-para-todo-el-pdi-y-desbloquear-el-sexenio-de-transferencia/">posición de UGT</a>. El cálculo es orientativo.</p>
+  </div>
+</section>
+
+<section class="ancho" id="tareas">
+  <h2>Tus primeras semanas con el título</h2>
+  <p class="intro">Marca lo que ya tengas. Se guarda en este navegador.</p>
+  <div id="lista-tareas" class="tareas"></div>
+</section>
+
+<section class="juego" id="juego">
+  <div class="ancho">
+    <h2>¿Verdad o bulo de pasillo?</h2>
+    <div id="quiz"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="ancho pie">
+    <div><h2>¿Dudas con tu contrato?</h2><p>Habla con la sección sindical de UGT en la Universidad de Málaga: <a href="https://www.uma.es/ugt/info/141210/contacto/">página de contacto</a>.</p></div>
+    <div><p>Información contrastada el 29 de diciembre de 2026. Las fechas marcadas como previsión son estimaciones a partir del calendario anterior. Antes de solicitar, lee siempre la convocatoria oficial: es la que manda.</p>
+    <p>Para ampliar: <a href="https://www.fecyt.es/system/files/2026-04/Career%20Path%20in%20Spain%20at%20a%20glance_9th.pdf">mapa de la carrera investigadora de FECYT</a>.</p></div>
+  </div>
+</footer>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
