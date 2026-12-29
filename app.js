@@ -28,6 +28,47 @@ function plazo(c) {
 /* Una previsión caduca cuando pasa el año que anuncia */
 const prev = c => c.nx && estado(c) === "ce" && +c.nx.match(/20\d\d/)?.[0] >= HOY.getFullYear() ? `Previsión: ${c.nx}` : "";
 
+/* Glosario: {clave|palabra} se convierte en un enlace que abre la definición */
+const glosar = t => t.replace(/\{(\w{1,12})\|([^{}|]{1,60})\}/g, (_, k, x) => `<a class="glo" href="#palabras" data-g="${k}">${x}</a>`);
+document.querySelectorAll(".ideas dd, .puerta li, #estabilizacion .columnas p, #convocatorias .intro").forEach(e => { e.innerHTML = glosar(e.innerHTML); });
+$("#glosario").innerHTML = Object.values(GLOS).sort((a, b) => a[0].localeCompare(b[0], "es")).map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest(".glo"); if (!b) return;
+  e.preventDefault();
+  const g = $("#glosa"), [t, d] = GLOS[b.dataset.g];
+  g.querySelector("h3").textContent = t;
+  g.querySelector("p").textContent = d;
+  g.showPopover();
+  g.querySelector("button").focus();
+});
+
+/* Tu caso */
+$("#casos").innerHTML = CASOS.map((c, i) => `<button type="button" data-i="${i}">${c[0]}</button>`).join("");
+function caso(i) {
+  const [, pasos, [ir, texto, amb = "", ruta = ""]] = CASOS[i];
+  $$("#casos button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.i === i));
+  $("#caso").innerHTML = `<ol class="tres">${pasos.map(([a, b]) => `<li><b>${a}</b><p>${glosar(b)}</p></li>`).join("")}</ol><p><a class="boton" href="${ir}" data-amb="${amb || ""}" data-ruta="${ruta}">${texto}</a></p>`;
+}
+$("#casos").addEventListener("click", e => { const b = e.target.closest("button"); if (b) caso(+b.dataset.i); });
+$("#caso").addEventListener("click", e => {
+  const a = e.target.closest(".boton"); if (!a) return;
+  if (a.dataset.amb) { limpiar(); fil.amb = a.dataset.amb; lista(); }
+  if (a.dataset.ruta) parar(+a.dataset.ruta, 0);
+});
+caso(0);
+
+/* Camino a la plaza fija */
+$("#vias").innerHTML = ESTAB.map(([t, sub, ay], i) => `<div class="via v${i + 1}"><div class="vt"><h3>${t}</h3><p>${sub}</p></div><div class="vp">${ay.map((a, j) => `<button type="button" data-v="${i}" data-a="${j}"><b>${a[0]}</b><span>${a[1]}</span></button>`).join("")}</div></div>`).join("") + `<div class="meta"><b>Concurso público</b><span>Plaza fija</span></div>`;
+function via(i, j) {
+  const [n, , x, u, f, id] = ESTAB[i][2][j];
+  $$("#vias button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === i && +b.dataset.a === j));
+  const ficha = id ? ` <a href="#c-${id}" data-ir="${id}">Ver la ficha</a>` : "";
+  $("#via").innerHTML = `<div><h3>${n}</h3><p class="sub">${ESTAB[i][0]}</p></div><div><p>${glosar(x)}</p><p class="enlaces"><a href="${u}">${f}</a>${ficha}</p></div>`;
+}
+$("#vias").addEventListener("click", e => { const b = e.target.closest("button"); if (b) via(+b.dataset.v, +b.dataset.a); });
+via(0, 0);
+$("#pasos-pedir").innerHTML = PEDIR.map(([a, b]) => `<li><b>${a}</b><p>${glosar(b)}</p></li>`).join("");
+
 /* Plano */
 const plano = $("#plano"), VIA = [];
 plano.innerHTML = `<svg aria-hidden="true"></svg>` + RUTAS.map((r, i) =>
@@ -59,7 +100,7 @@ const abre = id => { const d = document.getElementById("c-" + id); if (d) { d.op
   const l = CONV.filter(c => ["ab", "pr"].includes(estado(c))).map(c => {
     const s = estado(c), f = F(c.a[s === "ab" ? 1 : 0]); return { c, s, f };
   }).sort((a, b) => a.f - b.f).slice(0, 8);
-  $("#proximos").innerHTML = l.map(({ c, s, f }) => `<div class="prox"><div class="f">${dm(f)}</div><div><h3><a href="#c-${c.id}" data-ir="${c.id}">${c.n}</a></h3><p>${plazo(c)}</p></div><div class="est-${s}">${s === "ab" ? "Cierra" : "Abre"} ${cuando(dias(f))}</div></div>`).join("")
+  $("#proximos").innerHTML = l.map(({ c, s, f }) => `<div class="prox"><div class="f">${dm(f)}</div><div><h3><a href="#c-${c.id}" data-ir="${c.id}">${c.n}</a></h3><p>${plazo(c)}${c.e === "s" ? ". Para trayectorias largas" : ""}</p></div><div class="est-${s}">${s === "ab" ? "Cierra" : "Abre"} ${cuando(dias(f))}</div></div>`).join("")
     || "<p>No hay plazos conocidos próximamente. Revisa el catálogo: las previsiones te orientan sobre la siguiente edición.</p>";
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); limpiar(); abre(a.dataset.ir); } });
@@ -69,19 +110,19 @@ const fil = { amb: "" }, ORD = { ab: 0, pr: 1, ce: 2, co: 3 };
 $("#c-amb").innerHTML = [["", "Todos"], ...Object.entries(AMB)].map(([k, v]) => `<button type="button" data-k="${k}">${v}</button>`).join("");
 const plano2 = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function lista() {
-  const t = plano2($("#c-texto").value.trim()), et = $("#c-etapa").value, es = $("#c-estado").value;
+  const t = plano2($("#c-texto").value.trim()), et = $("#c-etapa").value, es = $("#c-estado").value, cp = $("#c-cp").value;
   $$("#c-amb button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === fil.amb));
-  const l = CONV.filter(c => (!fil.amb || c.g === fil.amb) && (!et || c.e === et) && (!es || estado(c) === es)
+  const l = CONV.filter(c => (!fil.amb || c.g === fil.amb) && (!et || c.e === et) && (!es || estado(c) === es) && (!cp || c.cp === +cp)
     && (!t || t.split(/\s+/).every(p => plano2([c.n, c.o, c.q, AMB[c.g], ...c.r].join(" ")).includes(p))))
     .sort((a, b) => ORD[estado(a)] - ORD[estado(b)]);
   $("#c-n").textContent = l.length === 1 ? "1 ficha" : `${l.length} fichas`;
-  $("#lista").innerHTML = l.map(c => { const s = estado(c); return `<details id="c-${c.id}"><summary><div><h3>${c.n}</h3><small>${c.o}</small></div><div class="pl"><span class="est-${s}">${ETI[s]}</span><br>${prev(c) || plazo(c)}</div></summary>
-<div class="det"><div><p>${c.q}</p><p class="din">${c.d}</p><p>${plazo(c)}.</p>${prev(c) ? `<p>${prev(c)}.</p>` : ""}</div><div>${c.r.length ? `<ul>${c.r.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${c.nd ? "<p>No hemos podido contrastar todos los requisitos de la última edición. Consúltalos en la fuente.</p>" : ""}<p><a href="${c.u}">${c.u === FECYT ? "Guía de FECYT" : "Fuente de la convocatoria"}</a>${c.u2 ? ` y <a href="${c.u2}">ficha de requisitos</a>` : ""}</p></div></div></details>`; }).join("")
+  $("#lista").innerHTML = l.map(c => { const s = estado(c); return `<details id="c-${c.id}"><summary><div><h3>${c.n}</h3><small>${c.o}</small>${c.cp ? `<small class="cp cp${c.cp}">${CP[c.cp][1]}</small>` : ""}</div><div class="pl"><span class="est-${s}">${ETI[s]}</span><br>${prev(c) || plazo(c)}</div></summary>
+<div class="det"><div><p>${c.q}</p><p class="din">${c.d}</p><p>${plazo(c)}.</p>${prev(c) ? `<p>${prev(c)}.</p>` : ""}${c.cp ? `<p><b>¿Y al terminar?</b> ${CP[c.cp][0]}. <a href="#estabilizacion">Cómo funciona</a></p>` : ""}</div><div>${c.r.length ? `<ul>${c.r.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${c.nd ? "<p>No hemos podido contrastar todos los requisitos de la última edición. Consúltalos en la fuente.</p>" : ""}<p><a href="${c.u}">${c.u === FECYT ? "Guía de FECYT" : "Fuente de la convocatoria"}</a>${c.u2 ? ` y <a href="${c.u2}">ficha de requisitos</a>` : ""}</p></div></div></details>`; }).join("")
     || "<p>Nada encaja con esos filtros. Prueba a quitar alguno.</p>";
 }
-function limpiar() { fil.amb = ""; $("#c-texto").value = $("#c-etapa").value = $("#c-estado").value = ""; lista(); }
+function limpiar() { fil.amb = ""; ["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => { $(s).value = ""; }); lista(); }
 $("#c-amb").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { fil.amb = b.dataset.k; lista(); } });
-["#c-texto", "#c-etapa", "#c-estado"].forEach(s => $(s).addEventListener("input", lista));
+["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => $(s).addEventListener("input", lista));
 lista();
 
 /* Buscador personal */

@@ -15,7 +15,7 @@
 <header class="barra">
   <a href="#inicio" class="logo"><img src="img/logo.png" width="1519" height="270" alt="UGT Servicios Públicos, Andalucía, Málaga"></a>
   <nav aria-label="Secciones">
-    <a href="#buscador">Qué puedo pedir</a><a href="#convocatorias">Convocatorias</a><a href="#carrera">Contratos y sueldos</a><a href="#acreditacion">Acreditación</a><a href="#derechos">Derechos</a><a href="#juego">Juego</a>
+    <a href="#empieza">Empieza aquí</a><a href="#estabilizacion">Plaza fija</a><a href="#buscador">Qué puedo pedir</a><a href="#convocatorias">Convocatorias</a><a href="#carrera">Sueldos</a><a href="#acreditacion">Acreditación</a><a href="#derechos">Derechos</a><a href="#palabras">Palabras</a><a href="#juego">Juego</a>
   </nav>
 </header>
 
@@ -24,10 +24,52 @@
   <svg class="pliegues" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M58 0 100 0 100 38z" fill="#c9142a"/><path d="M100 38 72 100 100 100z" fill="#b30f24"/><path d="M58 0 100 38 72 100 40 100z" fill="#d8172d"/></svg>
   <div class="ancho">
     <div class="cab"><h1>¿Y después<br>de la tesis?</h1>
-    <p class="entrada">Ya tienes el doctorado. Aquí está el plano con todas las salidas: contratos, becas, acreditaciones, plazas y lo que hay más allá de la universidad. Elige una parada.</p></div>
+    <p class="entrada">Ya tienes el doctorado. Aquí está el plano con todas las salidas: contratos, becas, acreditaciones, plazas y lo que hay más allá de la universidad. Elige una parada.</p>
+    <a class="primera" href="#empieza">Si no sabes por dónde empezar, empieza aquí</a></div>
     <div class="lineas" id="lineas" role="group" aria-label="Rutas"></div>
     <div class="plano" id="plano"></div>
     <div class="parada" id="parada" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="ancho" id="empieza">
+  <h2>Empieza por aquí</h2>
+  <p class="intro">Cinco ideas para entender todo lo demás. Las palabras subrayadas con puntos se explican al pulsarlas.</p>
+  <dl class="ideas" id="ideas">
+    <div><dt>El doctorado no te da un puesto</dt><dd>Te permite presentarte a contratos y ayudas que antes no podías pedir. Nadie te llama: hay que vigilar los plazos.</dd></div>
+    <div><dt>Primero vienen contratos temporales</dt><dd>Hay dos entradas. Una es dar clase e investigar como {ayd|ayudante doctor}. La otra es investigar con un {posdoc|contrato posdoctoral}. Se puede pasar de una a otra.</dd></div>
+    <div><dt>La fecha de tu tesis manda</dt><dd>Muchas ayudas solo admiten tesis de los últimos años. Unas se cierran pronto y otras se abren más tarde. Por eso conviene mirar el calendario ya.</dd></div>
+    <div><dt>Salir de tu universidad cuenta</dt><dd>Para una plaza fija de profesorado se piden nueve meses fuera de la universidad de tu tesis. No hace falta irse al extranjero: vale otra universidad u otro centro de investigación.</dd></div>
+    <div><dt>La plaza fija siempre se gana en un concurso</dt><dd>Para {ppl|permanente laboral} o {tu|titular} necesitas la {acre|acreditación} y ganar un {concurso|concurso público}. Algunas ayudas obligan al centro a convocar esa plaza; otras no.</dd></div>
+  </dl>
+  <h3 class="sep">¿Cuál es tu caso?</h3>
+  <div class="chips" id="casos" role="group" aria-label="Tu caso"></div>
+  <div id="caso" class="caso" aria-live="polite"></div>
+</section>
+
+<section class="estab" id="estabilizacion">
+  <div class="ancho">
+    <h2>¿Qué ayudas llevan a una plaza fija?</h2>
+    <p class="intro">Ninguna te hace fijo automáticamente. Lo que cambia es a qué se compromete el centro. Pulsa cada ayuda para ver qué dice su convocatoria.</p>
+    <div class="vias" id="vias"></div>
+    <div class="parada" id="via" aria-live="polite"></div>
+    <div class="puerta">
+      <h3>Lo que hace falta para cruzar la última puerta</h3>
+      <ol>
+        <li><b>Que exista la plaza.</b> Tiene que estar en la {oep|oferta de empleo público} y convocarse.</li>
+        <li><b>La acreditación.</b> En la universidad es obligatoria para {tu|titular} y {ppl|permanente laboral}.</li>
+        <li><b>El R3 o el I3, si la plaza es reservada.</b> La ley guarda al menos el 15 % de las plazas de las universidades para quien tiene el {r3|R3} o el {i3|I3}, y el 25 % en los {opi|organismos públicos de investigación}.</li>
+        <li><b>Ganar el concurso.</b> Aunque la plaza salga por ti, puede presentarse cualquiera que cumpla los requisitos.</li>
+      </ol>
+    </div>
+    <div class="columnas">
+      <div><h3>En la Universidad de Málaga</h3>
+        <p>La oferta de 2026 reserva 33 plazas a personal investigador con {i3|I3}: 21 de titular y 12 de permanente laboral. La UMA tiene además un plan de estabilización para quien tiene I3 o R3. La última convocatoria del plan que hemos encontrado, de 2023, pedía dos años de vinculación, venir de un programa de excelencia y estar acreditado.</p>
+        <p class="nota">Fuentes: <a href="https://www.juntadeandalucia.es/eboja/2026/82/BOJA26-082-00002-5566-01_00336803.pdf">oferta de empleo de 2026, BOJA de 30 de abril</a> y <a href="https://www.uma.es/personal-docente-e-investigador/info/121367/plan-de-estabilizacion-de-personal-investigador-i3/">plan de estabilización de la UMA</a>.</p></div>
+      <div><h3>Cinco preguntas antes de aceptar</h3>
+        <ul class="puntos"><li>¿Qué plaza se convocará al terminar y en qué área?</li><li>¿Está escrito en un acuerdo o es una promesa de palabra?</li><li>¿Necesitaré la acreditación y el R3 para presentarme?</li><li>¿Cuántas personas con esta ayuda se han quedado?</li><li>¿Cuánta clase tendré que dar cada año?</li></ul>
+        <p class="nota">Reserva de plazas: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2023-7500">LOSU, artículo 71</a>, y <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-9617">Ley de la Ciencia, artículo 22 bis</a>. Planes citados: <a href="https://www.ujaen.es/gobierno/vicinv/plan-de-estabilizacion-de-personal-investigador-con-certificacion-i3r3-de-la-universidad-de-jaen">Jaén</a> y <a href="https://www.uhu.es/sites/gestion-investigacion/files/2026-02/plan_estabilizacion_Inv_2026_CG_genero.pdf">Huelva</a>.</p></div>
+    </div>
   </div>
 </section>
 
@@ -61,13 +103,20 @@
   </div>
 </section>
 
+<section class="ancho" id="pedir">
+  <h2>Cómo se pide una ayuda</h2>
+  <p class="intro">Si nunca has presentado una solicitud, sigue este orden.</p>
+  <ol id="pasos-pedir" class="pedir"></ol>
+</section>
+
 <section class="ancho" id="convocatorias">
   <h2>Todas las convocatorias</h2>
-  <p class="intro">Cada ficha enlaza con su fuente. Si no hemos podido contrastar un dato, lo decimos.</p>
+  <p class="intro">Cada ficha enlaza con su fuente. Si no hemos podido contrastar un dato, lo decimos. Cuando el dinero incluye la {cuota|cuota patronal}, tu sueldo bruto será menor.</p>
   <div class="filtros">
     <label for="c-texto">Buscar <input type="search" id="c-texto" placeholder="Beatriz Galindo, Málaga, cáncer"></label>
     <label for="c-etapa">Momento <select id="c-etapa"><option value="">Todos</option><option value="r">Tesis reciente</option><option value="m">Unos años después</option><option value="s">Trayectoria larga</option></select></label>
     <label for="c-estado">Plazo <select id="c-estado"><option value="">Todos</option><option value="ab">Abierto</option><option value="pr">Se abre pronto</option><option value="ce">Cerrado</option><option value="co">Por consultar</option></select></label>
+    <label for="c-cp">Plaza fija <select id="c-cp"><option value="">Todas</option><option value="1">El centro se compromete</option><option value="2">Depende del centro</option><option value="3">Suma méritos</option></select></label>
   </div>
   <div class="chips" id="c-amb" role="group" aria-label="Ámbito"></div>
   <p id="c-n" class="cuenta" aria-live="polite"></p>
@@ -95,7 +144,7 @@
 
 <section class="ancho" id="acreditacion">
   <h2>La acreditación, sin misterio</h2>
-  <p class="intro">Para ayudante doctor no hace falta. Para una plaza fija, sí. Desde diciembre de 2026 ANECA evalúa titular y permanente laboral con los mismos requisitos y criterios.</p>
+  <p class="intro">Es el permiso para presentarte a una plaza fija de profesorado, como un carné: te deja competir, pero no te da el puesto. Para ayudante doctor no hace falta. Para una plaza fija, sí. Desde diciembre de 2026 ANECA evalúa titular y permanente laboral con los mismos requisitos y criterios.</p>
   <div class="dos">
     <form id="test">
       <h3>Comprueba si te falta algo gordo</h3>
@@ -116,7 +165,7 @@
     <div><h3>La vía andaluza</h3>
       <p>La Ley Universitaria para Andalucía admite para permanente laboral la acreditación de ACCUA. Su procedimiento de contratado doctor sigue en marcha hasta que se adapte a la LOSU. Desde el 1 de octubre de 2029 pedirá además un idioma, con nivel B2 como mínimo, para ayudante doctor.</p></div>
     <div><h3>El certificado R3</h3>
-      <p>Se pide en una convocatoria anual; en 2026 fue del 19 de mayo al 9 de junio. Exigió 80 puntos sobre 100, dos años de estancias fuera del centro predoctoral y una de estas vías: contrato de acceso, programa posdoctoral público o cinco años de contratos.</p></div>
+      <p>Se pide en una convocatoria anual; en 2026 fue del 19 de mayo al 9 de junio. Exigió 80 puntos sobre 100, tesis anterior a 2021, dos años de estancias fuera del centro predoctoral y una de estas vías: dos años de contrato de acceso, tres en un programa posdoctoral público o cinco de contratos posdoctorales. Con Ramón y Cajal y tres años de experiencia es automático.</p></div>
   </div>
   <p class="nota">Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2023-19027">Real Decreto 678/2023</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-24315">Real Decreto 1024/2026</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-6643">Ley 1/2026 de Andalucía</a>, <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9869">certificado R3 2026</a>, <a href="https://www.juntadeandalucia.es/organismos/accua/areas/profesorado/acreditacion-profesorado.html">ACCUA</a> y criterios de ANECA para 2026.</p>
 </section>
@@ -153,6 +202,12 @@
   <div id="lista-tareas" class="tareas"></div>
 </section>
 
+<section class="ancho" id="palabras">
+  <h2>Palabras clave</h2>
+  <p class="intro">El vocabulario que todo el mundo da por sabido.</p>
+  <dl class="glosario" id="glosario"></dl>
+</section>
+
 <section class="juego" id="juego">
   <div class="ancho">
     <h2>¿Verdad o bulo de pasillo?</h2>
@@ -168,6 +223,7 @@
     <p>Para ampliar: <a href="https://www.fecyt.es/system/files/2026-04/Career%20Path%20in%20Spain%20at%20a%20glance_9th.pdf">mapa de la carrera investigadora de FECYT</a>.</p></div>
   </div>
 </footer>
+<div id="glosa" popover role="dialog" aria-labelledby="glosa-t"><h3 id="glosa-t"></h3><p></p><button type="button" popovertarget="glosa" popovertargetaction="hide">Entendido</button></div>
 <script src="datos.js"></script>
 <script src="app.js"></script>
 </body>
