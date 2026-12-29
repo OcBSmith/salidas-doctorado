@@ -1,5 +1,5 @@
 /* Chat de la web. Mientras CHAT_URL esté vacía, no se muestra. */
-const CHAT_URL = "";
+const CHAT_URL = "https://chat-salidas-doctorado.ugtsp.workers.dev";
 if (CHAT_URL) {
   const crea = (etiqueta, clase = "", texto = "") => {
     const e = document.createElement(etiqueta);
