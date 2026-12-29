@@ -1,10 +1,15 @@
 /* Chat de la web. Mientras CHAT_URL esté vacía, no se muestra. */
 const CHAT_URL = "";
 if (CHAT_URL) {
-  const crea = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+  const crea = (etiqueta, clase = "", texto = "") => {
+    const e = document.createElement(etiqueta);
+    e.className = clase;
+    e.textContent = texto;
+    return e;
+  };
   const IDEAS = ["He leído la tesis hace seis meses. ¿Qué pido primero?", "¿Qué necesito para una plaza de ayudante doctor?", "Explícame la Beatriz Galindo", "Se me acaba el contrato predoctoral, ¿qué me corresponde?"];
   /* Solo se enlazan direcciones que ya están en la web: el modelo no puede colar otras */
-  const BUENOS = new Set([...CONV.flatMap(c => [c.u, c.u2]), ...RUTAS.flatMap(r => r.p.map(p => p[3])), ...QUIZ.map(q => q[3]), ...[...document.querySelectorAll("a[href^=http]")].map(a => a.getAttribute("href"))].filter(u => u && u.startsWith("https://")));
+  const BUENOS = new Set([...CONV.flatMap(c => [c.u, c.u2]), ...RUTAS.flatMap(r => r.p.map(p => p[3])), ...QUIZ.map(q => q[3]), ...[...document.querySelectorAll("a[href^=http]")].map(a => a.getAttribute("href"))].filter(u => u?.startsWith("https://")));
 
   const boton = crea("button", "ch-abrir", "Pregunta a la IA"); boton.type = "button";
   const caja = crea("dialog", "ch"); caja.setAttribute("aria-label", "Chat con la IA");
@@ -16,65 +21,103 @@ if (CHAT_URL) {
   const hilo = caja.querySelector(".ch-hilo"), txt = caja.querySelector("textarea"), env = caja.querySelector("[type=submit]");
   let mensajes = [], corte = null;
 
-  function linea(p, s) {
-    s.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:[^\s)]+\)|https:\/\/[^\s<>"]+)/).forEach(t => {
-      let m;
-      if ((m = t.match(/^\*\*(.+)\*\*$/))) p.append(crea("strong", "", m[1]));
-      else if (/^(\[|https:)/.test(t)) {
-        m = t.match(/^\[([^\]]+)\]\((.+)\)$/);
-        const cola = m ? "" : (t.match(/[).,;:]+$/) || [""])[0];
-        const u = m ? m[2] : t.slice(0, t.length - cola.length);
-        if (BUENOS.has(u)) { const a = crea("a", "", m ? m[1] : "Ver la fuente"); a.href = u; p.append(a, cola); }
-        else p.append(m ? m[1] : "", cola);
-      } else p.append(t);
-    });
+  const enlace = (u, t) => {
+    if (!BUENOS.has(u)) return t;
+    const a = crea("a", "", t);
+    a.href = u;
+    return a;
+  };
+  function suelto(p, t) {
+    let fin = t.length;
+    while (fin && ").,;:".includes(t[fin - 1])) fin--;
+    p.append(enlace(t.slice(0, fin), BUENOS.has(t.slice(0, fin)) ? "Ver la fuente" : ""), t.slice(fin));
   }
+  const PARTES = /(\*\*[^*]{1,400}\*\*|\[[^\][]{1,300}\]\(https:[^\s()]{1,500}\)|https:\/\/[^\s<>"]{1,500})/;
+  function linea(p, s) {
+    for (const t of s.split(PARTES)) {
+      const corte = t.indexOf("](https:");
+      if (t.length > 4 && t.startsWith("**") && t.endsWith("**")) p.append(crea("strong", "", t.slice(2, -2)));
+      else if (t.startsWith("[") && corte > 0 && t.endsWith(")")) p.append(enlace(t.slice(corte + 2, -1), t.slice(1, corte)));
+      else if (t.startsWith("https://")) suelto(p, t);
+      else p.append(t);
+    }
+  }
+  const VINETA = /^(?:[-*•]|\d{1,2}[.)])\s/;
   function pinta(caj, s) {
-    caj.textContent = ""; let ul = null;
-    s.split("\n").forEach(l => {
-      const v = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
-      if (v) { if (!ul) caj.append(ul = crea("ul")); const li = crea("li"); linea(li, v[1]); ul.append(li); }
-      else { ul = null; if (l.trim()) { const p = crea("p"); linea(p, l.replace(/^#+\s*/, "")); caj.append(p); } }
-    });
+    caj.textContent = "";
+    let ul = null;
+    for (const cruda of s.split("\n")) {
+      const l = cruda.trim();
+      if (!l) { ul = null; continue; }
+      const marca = VINETA.exec(l), e = crea(marca ? "li" : "p");
+      linea(e, marca ? l.slice(marca[0].length).trim() : l.replace(/^#{1,6}/, "").trim());
+      if (!marca) { ul = null; caj.append(e); continue; }
+      if (!ul) { ul = crea("ul"); caj.append(ul); }
+      ul.append(e);
+    }
+  }
+  /* Quita el razonamiento interno, si el modelo lo escribe */
+  function limpia(s) {
+    const i = s.indexOf("<think>"), f = s.indexOf("</think>");
+    if (i < 0) return s.trim();
+    return (s.slice(0, i) + (f < 0 ? "" : s.slice(f + 8))).trim();
+  }
+  function trozo(l) {
+    if (!l.startsWith("data:")) return "";
+    try { return JSON.parse(l.slice(5)).choices?.[0]?.delta?.content || ""; } catch { return ""; }
   }
   function inicio() {
     corte?.abort(); mensajes = []; hilo.textContent = "";
     hilo.append(crea("p", "ch-hola", "Respondo con las fichas de esta web: convocatorias, contratos, acreditación y derechos."));
     const d = crea("div", "ch-ideas");
-    IDEAS.forEach(t => { const b = crea("button", "", t); b.type = "button"; b.addEventListener("click", () => preguntar(t)); d.append(b); });
+    IDEAS.forEach(t => { const b = crea("button", "", t); b.type = "button"; b.addEventListener("click", () => { void preguntar(t); }); d.append(b); });
     hilo.append(d);
   }
-  async function preguntar(t) {
-    t = t.trim(); if (!t || env.disabled) return;
+  async function pedir(signal, alLlegar) {
+    const x = await fetch(CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensajes }), signal });
+    if (!x.ok) throw new Error((await x.json().catch(() => ({}))).error || "La IA no está disponible ahora mismo.");
+    const lector = x.body.pipeThrough(new TextDecoderStream()).getReader();
+    let resto = "", s = "", fin = false;
+    while (!fin) {
+      const { value, done } = await lector.read();
+      fin = done;
+      const ls = (resto + (value || "") + (done ? "\n" : "")).split("\n");
+      resto = ls.pop();
+      s += ls.map(trozo).join("");
+      alLlegar(limpia(s));
+    }
+    if (!limpia(s)) throw new Error("La IA no ha respondido. Prueba a preguntarlo de otra forma.");
+    return limpia(s);
+  }
+  async function preguntar(cruda) {
+    const t = cruda.trim();
+    if (!t || env.disabled) return;
     hilo.querySelector(".ch-ideas")?.remove();
     mensajes.push({ role: "user", content: t });
-    hilo.append(crea("div", "ch-yo", t));
-    const r = crea("div", "ch-ia"); r.append(crea("p", "ch-esp", "Consultando las fichas…")); hilo.append(r);
-    hilo.scrollTop = hilo.scrollHeight; txt.value = ""; env.disabled = true;
-    const mia = corte = new AbortController(); let s = "";
+    const r = crea("div", "ch-ia");
+    r.append(crea("p", "ch-esp", "Consultando las fichas…"));
+    hilo.append(crea("div", "ch-yo", t), r);
+    hilo.scrollTop = hilo.scrollHeight;
+    txt.value = "";
+    env.disabled = true;
+    const mia = new AbortController();
+    corte = mia;
     try {
-      const x = await fetch(CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensajes }), signal: mia.signal });
-      if (!x.ok) throw new Error((await x.json().catch(() => ({}))).error || "La IA no está disponible ahora mismo.");
-      const lector = x.body.pipeThrough(new TextDecoderStream()).getReader(); let resto = "";
-      for (;;) {
-        const { value, done } = await lector.read();
-        resto += value || (done ? "\n" : "");
-        const ls = resto.split("\n"); resto = ls.pop();
-        for (const l of ls) {
-          if (!l.startsWith("data:")) continue;
-          try { s += JSON.parse(l.slice(5)).choices?.[0]?.delta?.content || ""; } catch {}
-        }
-        const ver = s.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
-        if (ver) { const abajo = hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 80; pinta(r, ver); if (abajo) hilo.scrollTop = hilo.scrollHeight; }
-        if (done) { s = ver; break; }
-      }
-      if (!s) throw new Error("La IA no ha respondido. Prueba a preguntarlo de otra forma.");
-      mensajes.push({ role: "assistant", content: s });
+      const s = await pedir(mia.signal, ver => {
+        if (!ver || mia.signal.aborted) return;
+        const abajo = hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 80;
+        pinta(r, ver);
+        if (abajo) hilo.scrollTop = hilo.scrollHeight;
+      });
+      if (!mia.signal.aborted) mensajes.push({ role: "assistant", content: s });
     } catch (e) {
       if (mia.signal.aborted) return;
-      mensajes.pop(); r.className = "ch-ia ch-mal"; txt.value = t;
+      mensajes.pop();
+      r.className = "ch-ia ch-mal";
+      txt.value = t;
       r.textContent = e instanceof TypeError ? "No hay conexión con la IA. Revisa tu red y vuelve a enviar la pregunta." : e.message;
-    } finally { if (corte === mia) { env.disabled = false; hilo.setAttribute("aria-busy", "false"); } }
+    }
+    if (corte === mia) env.disabled = false;
     if (matchMedia("(min-width:700px)").matches) txt.focus();
   }
   hilo.setAttribute("role", "log");
@@ -83,7 +126,7 @@ if (CHAT_URL) {
   caja.querySelector(".ch-x").addEventListener("click", cierra);
   caja.addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
   caja.querySelector(".ch-nueva").addEventListener("click", () => { inicio(); env.disabled = false; txt.focus(); });
-  caja.querySelector("form").addEventListener("submit", e => { e.preventDefault(); preguntar(txt.value); });
-  txt.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); preguntar(txt.value); } });
+  caja.querySelector("form").addEventListener("submit", e => { e.preventDefault(); void preguntar(txt.value); });
+  txt.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); void preguntar(txt.value); } });
   inicio();
 }
