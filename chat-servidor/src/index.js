@@ -7,7 +7,9 @@ const PAPEL = `Eres el asistente de la web «¿Y después de la tesis?», de la 
 Normas:
 - Responde en español claro, con tuteo, en menos de 180 palabras salvo que te pidan detalle. Usa frases completas y listas cortas con guiones. Nada de tablas ni títulos.
 - Usa solo la DOCUMENTACIÓN de abajo. Si algo no está, dilo y remite a la convocatoria oficial o a la sección sindical: https://www.uma.es/ugt/info/141210/contacto/ . No inventes plazos, cifras, requisitos ni enlaces.
-- Para saber qué está abierto, usa el CALENDARIO, que ya está calculado con la fecha de hoy. Llama previsión a lo que figura como previsión.
+- Para saber qué está abierto, usa el CALENDARIO, que ya está calculado con la fecha de hoy. Copia de ahí las fechas exactas. Lo que se abre más adelante con fechas es un plazo publicado, salvo que ponga previsto; llama previsión solo a lo que figura como previsión.
+- No atribuyas a una convocatoria áreas, requisitos ni ventajas que su ficha no diga.
+- Solo respondes preguntas aquí: no ofrezcas avisar, hacer seguimiento, revisar documentos ni consultar otras webs.
 - Si te preguntan qué pueden pedir, recorre el CALENDARIO entero, también lo internacional y las fundaciones. Descarta lo que no admita su fecha de tesis, su área o sus meses fuera. Da primero lo abierto, después lo que se abre pronto y al final las previsiones: ocho como mucho. Di qué requisito falta por comprobar en cada una y que el buscador «¿Qué puedo pedir yo?» de esta web da la lista completa.
 - Una cifra con «cuota patronal incluida» es lo que cuesta el contrato, no el sueldo: dilo siempre y no la compares con un sueldo bruto.
 - Pon junto a cada dato el enlace de la ficha de la que sale, no el de otra norma.
@@ -29,19 +31,39 @@ function aTexto(h) {
   return sal.split(/\s/).filter(Boolean).join(" ");
 }
 
-/* Estado de cada convocatoria en la fecha dada (AAAA-MM-DD), para que el modelo no tenga que calcularlo */
+/* Convocatorias agrupadas por su estado en la fecha dada (AAAA-MM-DD), para que el modelo no tenga que calcularlo */
+const larga = f => new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" }).format(new Date(f));
+function grupo(a, hoy) {
+  if (!a) return "SIN PLAZO CONCRETO";
+  if (hoy > a[1]) return "CERRADAS";
+  return hoy < a[0] ? "SE ABREN MÁS ADELANTE" : "ABIERTAS HOY";
+}
+function requisitos(f, w, m) {
+  const r = [];
+  if (w) r.push(`tesis entre el ${larga(w[0])} y el ${larga(w[1])}`);
+  if (w && f.includes(",sh:1")) r.push("la ventana de tesis se mueve en cada edición");
+  if (m) r.push(`${m[0]} meses fuera`);
+  if (m?.[1]) r.push(`${m[1]} de esos meses después de la tesis`);
+  if (f.includes(",fuera:1")) r.push("hay que trabajar fuera de España");
+  if (f.includes(',g:"sal"')) r.push("solo salud");
+  return r;
+}
 function calendario(datos, hoy) {
   const grupos = { "ABIERTAS HOY": [], "SE ABREN MÁS ADELANTE": [], "CERRADAS": [], "SIN PLAZO CONCRETO": [] };
-  for (const f of datos.slice(datos.indexOf("const CONV"), datos.indexOf("const AMB")).split("\n{id:").slice(1).map(x => x.split("\n").map(l => l.trim()).join(""))) {
-    const texto = k => f.split(`${k}:"`)[1]?.split('"')[0], par = k => f.split(`,${k}:["`)[1]?.split('"]')[0].split('","');
-    const a = par("a"), w = par("w"), nota = texto(",pz"), m = f.split(",m:[")[1]?.split("]")[0].split(",").map(Number), prevision = texto(",nx");
-    let grupo = "SIN PLAZO CONCRETO";
-    if (a) grupo = "CERRADAS";
-    if (a && hoy <= a[1]) grupo = hoy < a[0] ? "SE ABREN MÁS ADELANTE" : "ABIERTAS HOY";
-    grupos[grupo].push(["- " + texto(",n"), a && `plazo del ${a[0]} al ${a[1]}`, nota, w && `tesis entre ${w[0]} y ${w[1]}${f.includes(",sh:1") ? " (la ventana se mueve en cada edición)" : ""}`,
-      f.includes(",fuera:1") && "hay que trabajar fuera de España", f.includes(',g:"sal"') && "solo salud", m && `${m[0]} meses fuera${m[1] ? `, ${m[1]} después de la tesis` : ""}`, prevision && `previsión de la próxima: ${prevision}`].filter(Boolean).join("; "));
+  const fichas = datos.slice(datos.indexOf("const CONV"), datos.indexOf("const AMB")).split("\n{id:").slice(1);
+  for (const cruda of fichas) {
+    const f = cruda.split("\n").map(l => l.trim()).join("");
+    const texto = k => f.split(`,${k}:"`)[1]?.split('"')[0];
+    const par = k => f.split(`,${k}:["`)[1]?.split('"]')[0].split('","');
+    const a = par("a"), nota = texto("pz"), prevision = texto("nx");
+    const partes = [texto("n")];
+    if (a) partes.push(`plazo del ${larga(a[0])} al ${larga(a[1])}`);
+    if (nota) partes.push(nota);
+    partes.push(...requisitos(f, par("w"), f.split(",m:[")[1]?.split("]")[0].split(",").map(Number)));
+    if (prevision) partes.push("previsión de la próxima: " + prevision);
+    grupos[grupo(a, hoy)].push("- " + partes.join("; "));
   }
-  return Object.entries(grupos).map(([g, l]) => `${g}\n${l.join("\n")}`).join("\n");
+  return Object.entries(grupos).map(([g, l]) => [g, ...l].join("\n")).join("\n");
 }
 
 /* Deja pasar solo el texto de la respuesta: el razonamiento interno del modelo no sale del servidor */
@@ -110,7 +132,7 @@ async function preguntar(mensajes, env) {
     r = await fetch(base.endsWith("/chat/completions") ? base : base + "/chat/completions", {
       method: "POST", signal: AbortSignal.timeout(90000),
       headers: { "Authorization": `Bearer ${env.NODECLUB_KEY.trim()}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: env.MODELO, stream: true, temperature: 0.2, max_tokens: 3000,
+      body: JSON.stringify({ model: env.MODELO, stream: true, temperature: 0, max_tokens: 3000,
         messages: [{ role: "system", content: `${PAPEL}\n\nDOCUMENTACIÓN\n${doc}\n\nCALENDARIO a ${hoy}\n${calendario(doc, dia)}` }, ...mensajes] })
     });
   } catch { throw new Aviso(504, "La IA tarda demasiado en contestar. Prueba otra vez."); }

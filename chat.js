@@ -42,6 +42,17 @@ if (CHAT_URL) {
       else p.append(t);
     }
   }
+  /* Fechas e importes de la respuesta que no aparecen en la web: se avisa para que nadie se fíe de ellos */
+  const DATOS = /\b\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)|\b\d{1,3}(?:\.\d{3})+(?= ?€)/g;
+  const dia = f => new Date(f).toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+  const sacar = t => t.toLowerCase().replace(/\s/g, " ").replaceAll("1.º de", "1 de").match(DATOS) || [];
+  const SABIDOS = new Set([...sacar(document.body.textContent + JSON.stringify([CONV, RUTAS, FIG, QUIZ, TAREAS, GLOS, CASOS, ESTAB, PEDIR])),
+    ...CONV.flatMap(c => [...(c.a || []), ...(c.w || []), c.wd]).filter(Boolean).map(dia), dia(new Date())]);
+  function repasa(caj, s) {
+    const mias = new Set(mensajes.filter(m => m.role === "user").flatMap(m => sacar(m.content)));
+    const raros = [...new Set(sacar(s))].filter(x => !SABIDOS.has(x) && !mias.has(x));
+    if (raros.length) caj.append(crea("p", "ch-ojo", `Ojo, esto no aparece en las fichas de la web: ${raros.join(", ")}. Compruébalo en la fuente antes de fiarte.`));
+  }
   const VINETA = /^(?:[-*•]|\d{1,2}[.)])\s/;
   function pinta(caj, s) {
     caj.textContent = "";
@@ -109,7 +120,7 @@ if (CHAT_URL) {
         pinta(r, ver);
         if (abajo) hilo.scrollTop = hilo.scrollHeight;
       });
-      if (!mia.signal.aborted) mensajes.push({ role: "assistant", content: s });
+      if (!mia.signal.aborted) { repasa(r, s); mensajes.push({ role: "assistant", content: s }); }
     } catch (e) {
       if (mia.signal.aborted) return;
       mensajes.pop();

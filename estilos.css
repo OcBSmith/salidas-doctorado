@@ -248,7 +248,7 @@ footer{background:var(--tinta);color:#fff;padding-block:48px}footer a{color:#fff
 .ch-ideas button{text-align:left;min-height:48px;padding:10px 14px;border:2px solid var(--tinta);background:#fff;font-weight:600;font-size:15px;line-height:1.3;cursor:pointer}
 .ch-ideas button:hover{background:var(--rosa)}
 .ch-yo{align-self:flex-end;max-width:85%;background:var(--rosa);padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.ch-ia{overflow-wrap:anywhere}.ch-esp{color:#5c474b}.ch-mal{border:2px solid var(--rojo);padding:10px 14px}
+.ch-ia{overflow-wrap:anywhere}.ch-esp{color:#5c474b}.ch-mal{border:2px solid var(--rojo);padding:10px 14px}.ch-ojo{border-left:5px solid var(--rojo);padding:4px 0 4px 12px;font-weight:600}
 .ch-form{display:flex;gap:8px;padding:10px 12px 0;border-top:1px solid var(--linea)}
 .ch-form textarea{flex:1;font:inherit;font-size:16px;color:inherit;resize:none;padding:10px;border:2px solid var(--tinta);border-radius:0;background:#fff}
 .ch-form button{border:0;background:var(--rojo);color:#fff;font-weight:800;padding:0 18px;cursor:pointer}
