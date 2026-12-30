@@ -94,13 +94,45 @@ plano.addEventListener("click", e => { const b = e.target.closest(".est"); if (b
 $("#lineas").addEventListener("click", e => { const b = e.target.closest("button"); if (b) parar(+b.dataset.r, 0); });
 parar(0, 1);
 
+/* Calendario del móvil o del ordenador. Si el plazo solo se conoce de forma aproximada (ap), no se guarda la fecha dudosa */
+const AVISO = "Comprueba la fecha en la convocatoria oficial antes de solicitar.";
+const compacta = f => `${f.getFullYear()}${String(f.getMonth() + 1).padStart(2, "0")}${String(f.getDate()).padStart(2, "0")}`;
+const sigue = f => new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1);
+function hitos(c) {
+  const s = estado(c), [i, f] = (c.a || []).map(F), h = [];
+  if (s === "pr") h.push({ f: i, t: `${/previsto/i.test(c.pz || "") ? "Previsto, se abre:" : "Se abre:"} ${c.n}`, d: 1 });
+  if (s === "ab" || (s === "pr" && !c.ap)) h.push({ f, t: `Último día: ${c.n}${c.hora ? ` (${c.hora})` : ""}`, d: 7 });
+  return h;
+}
+function guardaPlazo(c) {
+  const h = hitos(c);
+  if (!h.length) return "";
+  const g = new URLSearchParams({ action: "TEMPLATE", text: h[0].t, dates: `${compacta(h[0].f)}/${compacta(sigue(h[0].f))}`, details: `${plazo(c)}. ${AVISO} ${c.u}` });
+  return `<p class="guardar"><button type="button" class="boton" data-cal="${c.id}">Guardar plazo en mi calendario</button> <a href="https://calendar.google.com/calendar/render?${g}">Abrir en Google Calendar</a></p>`;
+}
+function ics(c) {
+  const limpio = t => t.replace(/[\\;,]/g, x => "\\" + x);
+  const sello = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+  const doble = l => { const o = []; let x = ""; for (const k of l) { if (new Blob([x + k]).size > 73) { o.push(x); x = " "; } x += k; } return [...o, x].join("\r\n"); };
+  const evento = ({ f, t, d }) => ["BEGIN:VEVENT", `UID:${c.id}-${compacta(f)}@salidas-doctorado`, `DTSTAMP:${sello}`, `DTSTART;VALUE=DATE:${compacta(f)}`, `DTEND;VALUE=DATE:${compacta(sigue(f))}`,
+    `SUMMARY:${limpio(t)}`, `DESCRIPTION:${limpio(`${plazo(c)}. ${AVISO} ${c.u}`)}`, `URL:${c.u}`, "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${limpio(t)}`, `TRIGGER:-P${d}D`, "END:VALARM", "END:VEVENT"];
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UGT UMA//Salidas doctorado//ES", ...hitos(c).flatMap(evento), "END:VCALENDAR", ""].map(doble).join("\r\n");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cal]"); if (!b) return;
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([ics(CONV.find(c => c.id === b.dataset.cal))], { type: "text/calendar;charset=utf-8" }));
+  a.href = url; a.download = `plazo-${b.dataset.cal}.ics`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+});
+
 /* Agenda */
 const abre = id => { fil.todas = true; lista(); const d = document.getElementById("c-" + id); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); d.querySelector("summary").focus({ preventScroll: true }); } };
 {
   const l = CONV.filter(c => ["ab", "pr"].includes(estado(c))).map(c => {
     const s = estado(c), f = F(c.a[s === "ab" ? 1 : 0]); return { c, s, f };
   }).sort((a, b) => a.f - b.f).slice(0, 8);
-  $("#proximos").innerHTML = l.map(({ c, s, f }) => `<div class="prox"><div class="f">${dm(f)}</div><div><h3><a href="#c-${c.id}" data-ir="${c.id}">${c.n}</a></h3><p>${plazo(c)}${c.e === "s" ? ". Para trayectorias largas" : ""}</p></div><div class="est-${s}">${s === "ab" ? "Cierra" : "Abre"} ${cuando(dias(f))}</div></div>`).join("")
+  $("#proximos").innerHTML = l.map(({ c, s, f }) => `<div class="prox"><div class="f">${dm(f)}</div><div><h3><a href="#c-${c.id}" data-ir="${c.id}">${c.n}</a></h3><p>${plazo(c)}${c.e === "s" ? ". Para trayectorias largas" : ""}</p></div><div class="est-${s}">${s === "ab" ? "Cierra" : "Abre"} ${cuando(dias(f))}<button type="button" class="cal" data-cal="${c.id}" aria-label="Guardar el plazo de ${c.n} en mi calendario">Guardar plazo</button></div></div>`).join("")
     || "<p>No hay plazos conocidos próximamente. Revisa el catálogo: las previsiones te orientan sobre la siguiente edición.</p>";
 }
 document.addEventListener("click", e => { const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); limpiar(); abre(a.dataset.ir); } });
@@ -120,7 +152,7 @@ function lista() {
   $("#mas").hidden = !corta;
   $("#mas").textContent = `Ver las ${l.length} fichas`;
   $("#lista").innerHTML = (corta ? l.slice(0, PRIMERAS) : l).map(c => { const s = estado(c); return `<details id="c-${c.id}"><summary><div><h3>${c.n}</h3><small>${c.o}</small>${c.cp ? `<small class="cp cp${c.cp}">${CP[c.cp][1]}</small>` : ""}</div><div class="pl"><span class="est-${s}">${ETI[s]}</span><br>${prev(c) || plazo(c)}</div></summary>
-<div class="det"><div><p>${c.q}</p><p class="din">${c.d}</p><p>${plazo(c)}.</p>${prev(c) ? `<p>${prev(c)}.</p>` : ""}${c.cp ? `<p><b>¿Y al terminar?</b> ${CP[c.cp][0]}. <a href="#estabilizacion">Cómo funciona</a></p>` : ""}</div><div>${c.r.length ? `<ul>${c.r.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${c.nd ? "<p>No hemos podido contrastar todos los requisitos de la última edición. Consúltalos en la fuente.</p>" : ""}<p><a href="${c.u}">${c.u === FECYT ? "Guía de FECYT" : "Fuente de la convocatoria"}</a>${c.u2 ? ` y <a href="${c.u2}">ficha de requisitos</a>` : ""}</p></div></div></details>`; }).join("")
+<div class="det"><div><p>${c.q}</p><p class="din">${c.d}</p><p>${plazo(c)}.</p>${prev(c) ? `<p>${prev(c)}.</p>` : ""}${c.cp ? `<p><b>¿Y al terminar?</b> ${CP[c.cp][0]}. <a href="#estabilizacion">Cómo funciona</a></p>` : ""}</div><div>${c.r.length ? `<ul>${c.r.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${c.nd ? "<p>No hemos podido contrastar todos los requisitos de la última edición. Consúltalos en la fuente.</p>" : ""}<p><a href="${c.u}">${c.u === FECYT ? "Guía de FECYT" : "Fuente de la convocatoria"}</a>${c.u2 ? ` y <a href="${c.u2}">ficha de requisitos</a>` : ""}</p>${guardaPlazo(c)}</div></div></details>`; }).join("")
     || "<p>Nada encaja con esos filtros. Prueba a quitar alguno.</p>";
 }
 function limpiar() { fil.amb = ""; fil.todas = false; ["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => { $(s).value = ""; }); lista(); }
