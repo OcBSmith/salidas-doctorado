@@ -79,8 +79,8 @@ function trazar() {
   if (!h || getComputedStyle(s).display === "none") return;
   s.innerHTML = $$(".ruta").map(r => {
     const y = r.offsetTop + r.offsetHeight / 2;
-    return `<path pathLength="1" d="M14 ${m}C80 ${m} 60 ${y} 138 ${y}" fill="none" stroke="#fff" stroke-width="6"/>`;
-  }).join("") + `<circle cx="16" cy="${m}" r="26" fill="#fff"/><text x="16" y="${m + 5}" text-anchor="middle" font-weight="800" font-size="14" fill="#A50D20">Tesis</text>`;
+    return `<path pathLength="1" d="M14 ${m}C66 ${m} 48 ${y} 104 ${y}" fill="none" stroke="#fff" stroke-width="6"/>`;
+  }).join("") + `<circle cx="16" cy="${m}" r="24" fill="#fff"/><text x="16" y="${m + 5}" text-anchor="middle" font-weight="800" font-size="14" fill="#A50D20">Tesis</text>`;
 }
 new ResizeObserver(trazar).observe(plano);
 function parar(r, p) {
