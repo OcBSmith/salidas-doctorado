@@ -1,0 +1,15 @@
+{
+  "name": "chat-salidas-doctorado",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "WEB_URL": "https://ocbsmith.github.io/salidas-doctorado/",
+    "ORIGENES": "https://ocbsmith.github.io",
+    "MODELO": "qwen4-35b-a3b"
+  },
+  "ratelimits": [
+    { "name": "POR_PERSONA", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "TOTAL", "namespace_id": "4102", "simple": { "limit": 25, "period": 60 } }
+  ]
+}
