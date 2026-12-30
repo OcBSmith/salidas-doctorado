@@ -108,7 +108,7 @@ if (CHAT_URL) {
     hilo.querySelector(".ch-ideas")?.remove();
     mensajes.push({ role: "user", content: t });
     const r = crea("div", "ch-ia");
-    r.append(crea("p", "ch-esp", "Consultando las fichas…"));
+    r.append(crea("p", "ch-esp", "Consultando las fichas. Puede tardar medio minuto…"));
     hilo.append(crea("div", "ch-yo", t), r);
     hilo.scrollTop = hilo.scrollHeight;
     txt.value = "";
