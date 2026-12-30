@@ -83,7 +83,7 @@
   <div class="ancho">
     <h2>¿Qué puedo pedir yo?</h2>
     <p class="intro">Rellena tus datos y cruzamos tu fecha de tesis con los requisitos de cada convocatoria. No se envía nada: todo se calcula en tu navegador.</p>
-    <div class="dos">
+    <div class="busca">
       <form id="form">
         <label for="f-fecha">Fecha de lectura de la tesis <input type="date" id="f-fecha" min="1990-01-01" max="2030-12-31"></label>
         <label for="f-area">Área
@@ -121,6 +121,7 @@
   <div class="chips" id="c-amb" role="group" aria-label="Ámbito"></div>
   <p id="c-n" class="cuenta" aria-live="polite"></p>
   <div id="lista" class="lista"></div>
+  <button type="button" id="mas" class="boton" hidden></button>
 </section>
 
 <section class="carrera" id="carrera">
@@ -204,8 +205,8 @@
 
 <section class="ancho" id="palabras">
   <h2>Palabras clave</h2>
-  <p class="intro">El vocabulario que todo el mundo da por sabido.</p>
-  <dl class="glosario" id="glosario"></dl>
+  <p class="intro">El vocabulario que todo el mundo da por sabido. Pulsa una palabra para ver qué significa.</p>
+  <div class="chips" id="glosario"></div>
 </section>
 
 <section class="juego" id="juego">
