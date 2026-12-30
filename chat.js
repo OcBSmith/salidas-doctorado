@@ -51,7 +51,9 @@ if (CHAT_URL) {
   function repasa(caj, s) {
     const mias = new Set(mensajes.filter(m => m.role === "user").flatMap(m => sacar(m.content)));
     const raros = [...new Set(sacar(s))].filter(x => !SABIDOS.has(x) && !mias.has(x));
-    if (raros.length) caj.append(crea("p", "ch-ojo", `Ojo, esto no aparece en las fichas de la web: ${raros.join(", ")}. Compruébalo en la fuente antes de fiarte.`));
+    if (!raros.length) return;
+    caj.append(crea("p", "ch-ojo", `Ojo, esto no aparece en las fichas de la web: ${raros.join(", ")}. Compruébalo en la fuente antes de fiarte.`));
+    hilo.scrollTop = hilo.scrollHeight;
   }
   const VINETA = /^(?:[-*•]|\d{1,2}[.)])\s/;
   function pinta(caj, s) {
