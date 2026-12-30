@@ -31,7 +31,7 @@ const prev = c => c.nx && estado(c) === "ce" && +c.nx.match(/20\d\d/)?.[0] >= HO
 /* Glosario: {clave|palabra} se convierte en un enlace que abre la definición */
 const glosar = t => t.replace(/\{(\w{1,12})\|([^{}|]{1,60})\}/g, (_, k, x) => `<a class="glo" href="#palabras" data-g="${k}">${x}</a>`);
 document.querySelectorAll(".ideas dd, .puerta li, #estabilizacion .columnas p, #convocatorias .intro").forEach(e => { e.innerHTML = glosar(e.innerHTML); });
-$("#glosario").innerHTML = Object.values(GLOS).sort((a, b) => a[0].localeCompare(b[0], "es")).map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("");
+$("#glosario").innerHTML = Object.entries(GLOS).sort(([, a], [, b]) => a[0].localeCompare(b[0], "es")).map(([k, [t]]) => `<button type="button" class="glo" data-g="${k}">${t}</button>`).join("");
 document.addEventListener("click", e => {
   const b = e.target.closest(".glo"); if (!b) return;
   e.preventDefault();
@@ -95,7 +95,7 @@ $("#lineas").addEventListener("click", e => { const b = e.target.closest("button
 parar(0, 1);
 
 /* Agenda */
-const abre = id => { const d = document.getElementById("c-" + id); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); d.querySelector("summary").focus({ preventScroll: true }); } };
+const abre = id => { fil.todas = true; lista(); const d = document.getElementById("c-" + id); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); d.querySelector("summary").focus({ preventScroll: true }); } };
 {
   const l = CONV.filter(c => ["ab", "pr"].includes(estado(c))).map(c => {
     const s = estado(c), f = F(c.a[s === "ab" ? 1 : 0]); return { c, s, f };
@@ -106,7 +106,7 @@ const abre = id => { const d = document.getElementById("c-" + id); if (d) { d.op
 document.addEventListener("click", e => { const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); limpiar(); abre(a.dataset.ir); } });
 
 /* Catálogo */
-const fil = { amb: "" }, ORD = { ab: 0, pr: 1, ce: 2, co: 3 };
+const fil = { amb: "", todas: false }, PRIMERAS = 10, ORD = { ab: 0, pr: 1, ce: 2, co: 3 };
 $("#c-amb").innerHTML = [["", "Todos"], ...Object.entries(AMB)].map(([k, v]) => `<button type="button" data-k="${k}">${v}</button>`).join("");
 const plano2 = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function lista() {
@@ -116,13 +116,17 @@ function lista() {
     && (!t || t.split(/\s+/).every(p => plano2([c.n, c.o, c.q, AMB[c.g], ...c.r].join(" ")).includes(p))))
     .sort((a, b) => ORD[estado(a)] - ORD[estado(b)]);
   $("#c-n").textContent = l.length === 1 ? "1 ficha" : `${l.length} fichas`;
-  $("#lista").innerHTML = l.map(c => { const s = estado(c); return `<details id="c-${c.id}"><summary><div><h3>${c.n}</h3><small>${c.o}</small>${c.cp ? `<small class="cp cp${c.cp}">${CP[c.cp][1]}</small>` : ""}</div><div class="pl"><span class="est-${s}">${ETI[s]}</span><br>${prev(c) || plazo(c)}</div></summary>
+  const corta = !fil.todas && l.length > PRIMERAS + 2;
+  $("#mas").hidden = !corta;
+  $("#mas").textContent = `Ver las ${l.length} fichas`;
+  $("#lista").innerHTML = (corta ? l.slice(0, PRIMERAS) : l).map(c => { const s = estado(c); return `<details id="c-${c.id}"><summary><div><h3>${c.n}</h3><small>${c.o}</small>${c.cp ? `<small class="cp cp${c.cp}">${CP[c.cp][1]}</small>` : ""}</div><div class="pl"><span class="est-${s}">${ETI[s]}</span><br>${prev(c) || plazo(c)}</div></summary>
 <div class="det"><div><p>${c.q}</p><p class="din">${c.d}</p><p>${plazo(c)}.</p>${prev(c) ? `<p>${prev(c)}.</p>` : ""}${c.cp ? `<p><b>¿Y al terminar?</b> ${CP[c.cp][0]}. <a href="#estabilizacion">Cómo funciona</a></p>` : ""}</div><div>${c.r.length ? `<ul>${c.r.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${c.nd ? "<p>No hemos podido contrastar todos los requisitos de la última edición. Consúltalos en la fuente.</p>" : ""}<p><a href="${c.u}">${c.u === FECYT ? "Guía de FECYT" : "Fuente de la convocatoria"}</a>${c.u2 ? ` y <a href="${c.u2}">ficha de requisitos</a>` : ""}</p></div></div></details>`; }).join("")
     || "<p>Nada encaja con esos filtros. Prueba a quitar alguno.</p>";
 }
-function limpiar() { fil.amb = ""; ["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => { $(s).value = ""; }); lista(); }
-$("#c-amb").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { fil.amb = b.dataset.k; lista(); } });
-["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => $(s).addEventListener("input", lista));
+function limpiar() { fil.amb = ""; fil.todas = false; ["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => { $(s).value = ""; }); lista(); }
+$("#c-amb").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { fil.amb = b.dataset.k; fil.todas = false; lista(); } });
+["#c-texto", "#c-etapa", "#c-estado", "#c-cp"].forEach(s => $(s).addEventListener("input", () => { fil.todas = false; lista(); }));
+$("#mas").addEventListener("click", () => { fil.todas = true; lista(); $$("#lista summary")[PRIMERAS].focus(); });
 lista();
 
 /* Buscador personal */
