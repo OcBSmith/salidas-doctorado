@@ -132,7 +132,7 @@ async function preguntar(mensajes, env) {
     r = await fetch(base.endsWith("/chat/completions") ? base : base + "/chat/completions", {
       method: "POST", signal: AbortSignal.timeout(90000),
       headers: { "Authorization": `Bearer ${env.NODECLUB_KEY.trim()}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: env.MODELO, stream: true, temperature: 0, max_tokens: 3000,
+      body: JSON.stringify({ model: env.MODELO, stream: true, temperature: 0, max_tokens: 8000,
         messages: [{ role: "system", content: `${PAPEL}\n\nDOCUMENTACIÓN\n${doc}\n\nCALENDARIO a ${hoy}\n${calendario(doc, dia)}` }, ...mensajes] })
     });
   } catch { throw new Aviso(504, "La IA tarda demasiado en contestar. Prueba otra vez."); }
