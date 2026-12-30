@@ -7,6 +7,16 @@
 <meta name="description" content="Becas, contratos, acreditaciones, sueldos y derechos para quien acaba de leer la tesis. Guía de UGT con fuentes oficiales.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#E51A30">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="¿Y después de la tesis?">
+<meta property="og:description" content="Becas, contratos, plazos, sueldos y derechos para quien acaba de leer la tesis. Guía de UGT con fuentes oficiales.">
+<meta property="og:url" content="https://ocbsmith.github.io/salidas-doctorado/">
+<meta property="og:image" content="https://ocbsmith.github.io/salidas-doctorado/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="¿Y después de la tesis? Guía de UGT para doctores recientes">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23E51A30' d='M0 0h32v32H0z'/%3E%3Cpath d='M5 8h7c8 0 7 16 15 16' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilos.css">
 </head>
@@ -15,7 +25,7 @@
 <header class="barra">
   <a href="#inicio" class="logo"><img src="img/logo.png" width="1519" height="270" alt="UGT Servicios Públicos, Andalucía, Málaga"></a>
   <nav aria-label="Secciones">
-    <a href="#empieza">Empieza aquí</a><a href="#estabilizacion">Plaza fija</a><a href="#buscador">Qué puedo pedir</a><a href="#convocatorias">Convocatorias</a><a href="#carrera">Sueldos</a><a href="#acreditacion">Acreditación</a><a href="#derechos">Derechos</a><a href="#palabras">Palabras</a><a href="#juego">Juego</a>
+    <a href="#buscador">Qué puedo pedir</a><a href="#empieza">Empieza aquí</a><a href="#estabilizacion">Plaza fija</a><a href="#convocatorias">Convocatorias</a><a href="#carrera">Sueldos</a><a href="#acreditacion">Acreditación</a><a href="#derechos">Derechos</a><a href="#palabras">Palabras</a><a href="#juego">Juego</a>
   </nav>
 </header>
 
@@ -29,6 +39,31 @@
     <div class="lineas" id="lineas" role="group" aria-label="Rutas"></div>
     <div class="plano" id="plano"></div>
     <div class="parada" id="parada" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="buscador" id="buscador">
+  <div class="ancho">
+    <h2>¿Qué puedo pedir yo?</h2>
+    <p class="intro">Rellena tus datos y cruzamos tu fecha de tesis con los requisitos de cada convocatoria. La fecha que aparece es un ejemplo: cámbiala por la tuya. No se envía nada, todo se calcula en tu navegador.</p>
+    <div class="busca">
+      <form id="form">
+        <label for="f-fecha">Fecha de lectura de la tesis <input type="date" id="f-fecha" min="1990-01-01" max="2030-12-31"></label>
+        <label for="f-area">Área
+          <select id="f-area"><option value="otra">Sociales, jurídicas, artes o humanidades</option><option value="stem">Ciencias, ingeniería o tecnología</option><option value="salud">Salud o biomedicina</option></select></label>
+        <label for="f-post">Meses en otro país después de la tesis <input type="number" id="f-post" min="0" max="240" inputmode="numeric" value="0"></label>
+        <label for="f-pre">Meses en otro país antes de la tesis <input type="number" id="f-pre" min="0" max="120" inputmode="numeric" value="0"></label>
+        <fieldset><legend>Marca lo que se cumpla</legend>
+          <label class="ck" for="f-uma"><input type="checkbox" id="f-uma"> Soy doctor o doctora por la UMA</label>
+          <label class="ck" for="f-fuera"><input type="checkbox" id="f-fuera"> Ahora trabajo fuera de España</label>
+          <label class="ck" for="f-cont"><input type="checkbox" id="f-cont"> Tengo contrato docente o investigador a tiempo completo</label>
+          <label class="ck" for="f-disc"><input type="checkbox" id="f-disc"> Tengo una discapacidad reconocida del 33 % o más</label>
+          <label class="ck" for="f-cuid"><input type="checkbox" id="f-cuid"> He tenido hijos, cuidados o una baja larga desde la tesis</label>
+        </fieldset>
+      </form>
+      <div id="resultado" class="resultado" aria-live="polite"></div>
+      <div class="ugt"><p><b>¿No tienes claro qué te conviene?</b> La sección sindical de UGT en la Universidad de Málaga te ayuda a mirar tu caso.</p><a class="boton" href="https://www.uma.es/ugt/info/141210/contacto/">Consulta tu caso con UGT</a></div>
+    </div>
   </div>
 </section>
 
@@ -77,30 +112,6 @@
   <h2>Lo próximo en el calendario</h2>
   <p class="intro">Plazos abiertos y los que se abren pronto. Se recalcula cada día.</p>
   <div id="proximos" class="proximos"></div>
-</section>
-
-<section class="buscador" id="buscador">
-  <div class="ancho">
-    <h2>¿Qué puedo pedir yo?</h2>
-    <p class="intro">Rellena tus datos y cruzamos tu fecha de tesis con los requisitos de cada convocatoria. No se envía nada: todo se calcula en tu navegador.</p>
-    <div class="busca">
-      <form id="form">
-        <label for="f-fecha">Fecha de lectura de la tesis <input type="date" id="f-fecha" min="1990-01-01" max="2030-12-31"></label>
-        <label for="f-area">Área
-          <select id="f-area"><option value="otra">Sociales, jurídicas, artes o humanidades</option><option value="stem">Ciencias, ingeniería o tecnología</option><option value="salud">Salud o biomedicina</option></select></label>
-        <label for="f-post">Meses en otro país después de la tesis <input type="number" id="f-post" min="0" max="240" inputmode="numeric" value="0"></label>
-        <label for="f-pre">Meses en otro país antes de la tesis <input type="number" id="f-pre" min="0" max="120" inputmode="numeric" value="0"></label>
-        <fieldset><legend>Marca lo que se cumpla</legend>
-          <label class="ck" for="f-uma"><input type="checkbox" id="f-uma"> Soy doctor o doctora por la UMA</label>
-          <label class="ck" for="f-fuera"><input type="checkbox" id="f-fuera"> Ahora trabajo fuera de España</label>
-          <label class="ck" for="f-cont"><input type="checkbox" id="f-cont"> Tengo contrato docente o investigador a tiempo completo</label>
-          <label class="ck" for="f-disc"><input type="checkbox" id="f-disc"> Tengo una discapacidad reconocida del 33 % o más</label>
-          <label class="ck" for="f-cuid"><input type="checkbox" id="f-cuid"> He tenido hijos, cuidados o una baja larga desde la tesis</label>
-        </fieldset>
-      </form>
-      <div id="resultado" class="resultado" aria-live="polite"></div>
-    </div>
-  </div>
 </section>
 
 <section class="ancho" id="pedir">
@@ -193,6 +204,7 @@
       <div><h3>Que las bajas no te cuesten la carrera</h3><p>En ayudante doctor y en el contrato de acceso, la baja, el nacimiento y los cuidados interrumpen el cómputo. Muchas convocatorias amplían también la ventana desde la tesis.</p></div>
       <div><h3>Lo que UGT reclama</h3><p>Sexenios para todo el personal docente e investigador, también el laboral, y que se desbloquee el de transferencia. La convocatoria de 2026, del 8 al 29 de enero de 2027, sigue siendo solo para funcionarios.</p></div>
     </div>
+    <div class="ugt"><p><b>¿Te han cambiado las condiciones o no te cuadra el finiquito?</b> Pregunta antes de firmar.</p><a class="boton" href="https://www.uma.es/ugt/info/141210/contacto/">Consulta tu caso con UGT</a></div>
     <p class="nota">Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-9617">Ley 14/2011</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724">Ley General de la Seguridad Social</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764">Ley del IRPF, artículo 7.p</a>, <a href="https://www.aneca.es/sexenios-de-investigacion-2026">sexenios 2026</a> y <a href="https://ugtserveispublicspv.org/publicada-la-convocatoria-de-sexenios-de-investigacion-2026-ugt-exige-evaluacion-para-todo-el-pdi-y-desbloquear-el-sexenio-de-transferencia/">posición de UGT</a>. El cálculo es orientativo.</p>
   </div>
 </section>
